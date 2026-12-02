@@ -1,1 +1,9 @@
-default: styles/application.scss
+default:
+  path: styles/application.scss
+  colors:
+    - highlander
+    - indigo
+    - lime
+    - pink
+    - orange
+    - cyan

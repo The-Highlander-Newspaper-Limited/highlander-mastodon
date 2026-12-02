@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import type { PolymorphicProps } from '@/types/polymorphic';
+
 import { normalizeKey, isKeyboardEvent, matchesKeyCode } from './utils';
 
 /**
@@ -156,9 +158,9 @@ const hotkeyMatcherMap = {
   ),
 } as const;
 
-type HotkeyName = keyof typeof hotkeyMatcherMap;
+export type HotkeyName = keyof typeof hotkeyMatcherMap;
 
-type HandlerFunction =
+export type HotkeyHandlerFunction =
   // When a handler returns a boolean, it should indicate whether the
   // hotkey was handled (i.e. it resulted in an action).
   // If `false` is returned, `preventDefault` and `stopPropagation`
@@ -166,9 +168,11 @@ type HandlerFunction =
   // native behaviour.
   ((event: KeyboardEvent) => boolean) | ((event: KeyboardEvent) => void);
 
-export type HandlerMap = Partial<Record<HotkeyName, HandlerFunction>>;
+export type HotkeyHandlerMap = Partial<
+  Record<HotkeyName, HotkeyHandlerFunction>
+>;
 
-export function useHotkeys<T extends HTMLElement>(handlers: HandlerMap) {
+export function useHotkeys<T extends HTMLElement>(handlers: HotkeyHandlerMap) {
   const ref = useRef<T>(null);
   const bufferedKeys = useRef<string[]>([]);
   const sequenceTimer = useRef<ReturnType<typeof setTimeout>>(null);
@@ -201,7 +205,7 @@ export function useHotkeys<T extends HTMLElement>(handlers: HandlerMap) {
         const matchCandidates: {
           // A candidate can have an undefined handler if it's matched,
           // but handled in a parent component rather than this one.
-          handler: HandlerFunction | undefined;
+          handler: HotkeyHandlerFunction | undefined;
           priority: number;
         }[] = [];
 
@@ -258,6 +262,24 @@ export function useHotkeys<T extends HTMLElement>(handlers: HandlerMap) {
   return ref;
 }
 
+interface HotkeysProps {
+  /**
+   * An object containing functions to be run when a hotkey is pressed.
+   * The key must be the name of a registered hotkey, e.g. "help" or "search"
+   */
+  handlers: HotkeyHandlerMap;
+  /**
+   * When enabled, hotkeys will be matched against the document root
+   * rather than only inside of this component's DOM node.
+   */
+  global?: boolean;
+  /**
+   * Allow the rendered `div` to be focused
+   */
+  focusable?: boolean;
+  children: React.ReactNode;
+}
+
 /**
  * The Hotkeys component allows us to globally register keyboard combinations
  * under a name and assign actions to them, either globally or scoped to a portion
@@ -277,28 +299,24 @@ export function useHotkeys<T extends HTMLElement>(handlers: HandlerMap) {
  *
  * Now this function will be called when the 'open' hotkey is pressed by the user.
  */
-export const Hotkeys: React.FC<{
-  /**
-   * An object containing functions to be run when a hotkey is pressed.
-   * The key must be the name of a registered hotkey, e.g. "help" or "search"
-   */
-  handlers: HandlerMap;
-  /**
-   * When enabled, hotkeys will be matched against the document root
-   * rather than only inside of this component's DOM node.
-   */
-  global?: boolean;
-  /**
-   * Allow the rendered `div` to be focused
-   */
-  focusable?: boolean;
-  children: React.ReactNode;
-}> = ({ handlers, global, focusable = true, children }) => {
+export const Hotkeys = <As extends React.ElementType = 'div'>({
+  as: asComp,
+  handlers,
+  global,
+  focusable = true,
+  children,
+  ...props
+}: PolymorphicProps<HotkeysProps, As>) => {
   const ref = useHotkeys<HTMLDivElement>(handlers);
+  const Comp = asComp ?? 'div';
 
   return (
-    <div ref={global ? undefined : ref} tabIndex={focusable ? -1 : undefined}>
+    <Comp
+      {...props}
+      ref={global ? undefined : ref}
+      tabIndex={focusable ? -1 : undefined}
+    >
       {children}
-    </div>
+    </Comp>
   );
 };
