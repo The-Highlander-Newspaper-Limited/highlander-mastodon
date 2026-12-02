@@ -10,7 +10,7 @@ RSpec.describe 'Account following page' do
       visit "/@#{account.username}/following"
 
       expect(page)
-        .to have_css('noscript', text: /Mastodon/)
+        .to have_css('noscript', text: /The Highlander/)
         .and have_css('body', class: 'app-body')
     end
   end
