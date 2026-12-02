@@ -36,6 +36,25 @@ describe('<CategoryBadges />', () => {
     expect(screen.getByText('Opinion')).toBeTruthy();
   });
 
+  it('renders badges from a plain array (5.0 status components)', () => {
+    const categories = [
+      createCategory('News', false).toJS(),
+      createCategory('Opinion', true).toJS(),
+    ];
+
+    render(<CategoryBadges categories={categories} />);
+
+    expect(screen.getByText('News')).toBeTruthy();
+    expect(screen.getByText('Opinion').getAttribute('title')).toBe(
+      'Opinion (featured)',
+    );
+  });
+
+  it('renders nothing for an empty plain array', () => {
+    const { container } = render(<CategoryBadges categories={[]} />);
+    expect(container.firstChild).toBeNull();
+  });
+
   it('applies red border for mandatory categories', () => {
     const categories = ImmutableList([createCategory('Opinion', true)]);
 
