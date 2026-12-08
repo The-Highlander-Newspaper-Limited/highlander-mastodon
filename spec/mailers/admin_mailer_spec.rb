@@ -175,7 +175,7 @@ RSpec.describe AdminMailer do
           subject: I18n.t('admin_mailer.new_software_updates.subject', instance: Rails.configuration.x.local_domain)
         )
       expect(mail.body)
-        .to match('New Mastodon versions have been released, you may want to update!')
+        .to match('New software versions have been released, you may want to update!')
     end
   end
 

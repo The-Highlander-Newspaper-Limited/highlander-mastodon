@@ -240,9 +240,15 @@ const insertEmoji = (state, position, emojiData, needsSpace) => {
   });
 };
 
+// highlander: new posts can only be Public or Quiet public ("unlisted").
+// Followers-only and direct visibilities (e.g. when replying to or re-drafting
+// such a post from another app) become Quiet public, as the UI shows on 4.7.
+const highlanderVisibility = (visibility) =>
+  ['public', 'unlisted'].includes(visibility) ? visibility : 'unlisted';
+
 const privacyPreference = (a, b) => {
   const order = ['public', 'unlisted', 'private', 'direct'];
-  return order[Math.max(order.indexOf(a), order.indexOf(b), 0)];
+  return highlanderVisibility(order[Math.max(order.indexOf(a), order.indexOf(b), 0)]);
 };
 
 const hydrate = (state, hydratedState) => {
@@ -373,7 +379,7 @@ export const composeReducer = (state = initialState, action) => {
       .update('spoiler_text', (spoiler_text) => spoiler_text || status.get('spoiler_text'))
       .update('privacy', (visibility) => {
         if (['public', 'unlisted'].includes(visibility) && status.get('visibility') === 'private') {
-          return 'private';
+          return 'unlisted'; // highlander: was 'private' (followers-only)
         }
         return visibility;
       });
@@ -583,7 +589,7 @@ export const composeReducer = (state = initialState, action) => {
     return state.withMutations(map => {
       map.set('text', action.raw_text || unescapeHTML(expandMentions(action.status)));
       map.set('in_reply_to', action.status.get('in_reply_to_id'));
-      map.set('privacy', action.status.get('visibility'));
+      map.set('privacy', highlanderVisibility(action.status.get('visibility')));
       map.set('media_attachments', action.status.get('media_attachments').map((media) => media.set('unattached', true)));
       map.set('focusDate', new Date());
       map.set('caretPosition', null);

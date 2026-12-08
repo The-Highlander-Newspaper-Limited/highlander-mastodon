@@ -11,10 +11,8 @@ import {
   Menu,
   MenuList,
   MenuTrigger,
-  MenuItemDivider,
   MenuItemGroup,
   MenuItemRadio,
-  MenuItemCheckbox,
 } from '@/mastodon/components/menu';
 import { Tooltip } from '@/mastodon/components/tooltip';
 import { trendsEnabled } from '@/mastodon/initial_state';
@@ -89,10 +87,11 @@ export const ComposeVisibilityButtonText: React.FC<{
       <FormattedMessage id='privacy.public.short' defaultMessage='Public' />
     );
   } else if (privacy === 'unlisted') {
+    // highlander: shown as "Quiet public", as on 4.7
     return (
       <FormattedMessage
-        id='compose.privacy.unlisted'
-        defaultMessage='Public, hidden from search'
+        id='privacy.unlisted.short'
+        defaultMessage='Quiet public'
       />
     );
   } else if (privacy === 'private') {
@@ -115,17 +114,11 @@ const ComposeVisibilityMenu: React.FC = () => {
   const dispatch = useAppDispatch();
   const handlePrivacyChange = useCallback(
     ({ value }: { value: string }) => {
-      if (value === 'public') {
-        dispatch(changeComposeVisibility('public'));
-      } else if (value === 'unlisted') {
-        dispatch(
-          changeComposeVisibility(
-            privacy === 'unlisted' ? 'public' : 'unlisted',
-          ),
-        );
+      if (value === 'public' || value === 'unlisted') {
+        dispatch(changeComposeVisibility(value));
       }
     },
-    [dispatch, privacy],
+    [dispatch],
   );
 
   return (
@@ -143,37 +136,40 @@ const ComposeVisibilityMenu: React.FC = () => {
           value='public'
           checked={privacy === 'public'}
           onChange={handlePrivacyChange}
-          keepMenuOpenOnClick
+          description={
+            <FormattedMessage
+              id='compose.privacy.public.hint'
+              defaultMessage='Anyone on and off The Highlander'
+            />
+          }
         >
           <FormattedMessage id='privacy.public.short' defaultMessage='Public' />
         </MenuItemRadio>
 
-        <MenuItemDivider />
-
-        <MenuItemCheckbox
+        <MenuItemRadio
+          name='visibility'
           value='unlisted'
           checked={privacy !== 'public'}
           onChange={handlePrivacyChange}
-          keepMenuOpenOnClick
           description={
             trendsEnabled ? (
               <FormattedMessage
-                id='compose.discoverable.hint'
-                defaultMessage='Also applies to discovery feeds'
+                id='compose.privacy.quiet_public.hint'
+                defaultMessage='Hidden from The Highlander search results, trending, and public timelines'
               />
             ) : (
               <FormattedMessage
-                id='compose.discoverable.hint_no_trends'
-                defaultMessage='Also hides the post from public timelines'
+                id='compose.privacy.quiet_public.hint_no_trends'
+                defaultMessage='Hidden from The Highlander search results and public timelines'
               />
             )
           }
         >
           <FormattedMessage
-            id='compose.discoverable'
-            defaultMessage='Hide from search results'
+            id='privacy.unlisted.short'
+            defaultMessage='Quiet public'
           />
-        </MenuItemCheckbox>
+        </MenuItemRadio>
       </MenuItemGroup>
     </MenuList>
   );

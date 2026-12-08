@@ -50,7 +50,7 @@ export const VerifiedModal: FC<DialogModalProps> = ({ onClose }) => {
                 tagName='h2'
               />
             }
-            value={`<a rel="me" href="${accountUrl}">Mastodon</a>`}
+            value={`<a rel="me" href="${accountUrl}">The Highlander</a>`}
           />
           <Details
             summary={

@@ -12,14 +12,6 @@ import type { MenuItem } from 'mastodon/models/dropdown_menu';
 import { useAppSelector } from 'mastodon/store';
 
 const messages = defineMessages({
-  follow: {
-    id: 'hashtag.follow',
-    defaultMessage: 'Follow hashtag',
-  },
-  unfollow: {
-    id: 'hashtag.unfollow',
-    defaultMessage: 'Unfollow hashtag',
-  },
   browseHashtag: {
     id: 'hashtag.browse',
     defaultMessage: 'Browse posts in #{hashtag}',
@@ -55,7 +47,7 @@ export const HashtagMenuController: React.FC = () => {
   const { element = null, accountId, hashtag } = target ?? {};
   const open = !!element;
 
-  const { tag, toggleFollow } = useHashtag(hashtag);
+  const { tag } = useHashtag(hashtag);
 
   const account = useAppSelector((state) =>
     accountId ? state.accounts.get(accountId) : undefined,
@@ -108,16 +100,8 @@ export const HashtagMenuController: React.FC = () => {
       return [];
     }
 
-    const arr: MenuItem[] = signedIn
-      ? [
-          {
-            text: intl.formatMessage(
-              tag.following ? messages.unfollow : messages.follow,
-            ),
-            action: toggleFollow,
-          },
-        ]
-      : [];
+    // highlander: hashtags can't be followed, so there's no follow item
+    const arr: MenuItem[] = [];
 
     arr.push(
       {
@@ -146,7 +130,7 @@ export const HashtagMenuController: React.FC = () => {
     }
 
     return arr;
-  }, [tag, intl, toggleFollow, hashtag, account, signedIn]);
+  }, [tag, intl, hashtag, account, signedIn]);
 
   if (!open) {
     return null;

@@ -19,7 +19,6 @@ import StatusListContainer from '../ui/containers/status_list_container';
 
 import { CriticalUpdateBanner } from './components/critical_update_banner';
 import { CategoryFilters } from './components/category_filters';
-import { AnnualReportTimeline } from '../annual_report/timeline';
 import { ColumnHeader } from '@/mastodon/components/column_header';
 import { HomeColumnSettings } from './components/column_settings_redesign';
 import { MultiColumnMenuItems } from '@/mastodon/components/column_header/multicolumn_settings';
@@ -111,7 +110,7 @@ class HomeTimeline extends PureComponent {
     const { signedIn } = this.props.identity;
     const banners = [
       <CriticalUpdateBanner key='critical-update-banner' />,
-      <AnnualReportTimeline key='annual-report' />
+      // highlander: no Wrapstodon banner (annual reports are disabled)
     ];
 
     return (

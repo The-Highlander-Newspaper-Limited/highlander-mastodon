@@ -29,7 +29,11 @@ import type {
   StatusVisibility,
 } from '@/mastodon/api_types/statuses';
 import { countableText } from '@/mastodon/features/compose/util/counter';
-import { canPost, currentUserPermissions } from '@/mastodon/permissions';
+import {
+  canPost,
+  canReply,
+  currentUserPermissions,
+} from '@/mastodon/permissions';
 import {
   createAppSelector,
   createAppThunk,
@@ -247,7 +251,10 @@ export const openNewComposer = createAppThunk(
   (payload: ComposeNewPayload | undefined = {}, { dispatch, getState }) => {
     // highlander: users whose role can't create posts may only open the
     // composer to reply. (Private message entry points are hidden in the UI.)
-    if (payload.type !== 'reply' && !canPost(currentUserPermissions())) {
+    const permissions = currentUserPermissions();
+    if (
+      payload.type === 'reply' ? !canReply(permissions) : !canPost(permissions)
+    ) {
       return;
     }
 

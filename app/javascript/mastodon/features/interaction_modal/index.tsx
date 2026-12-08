@@ -39,7 +39,7 @@ interface LoginFormMessage {
 
 const PERSISTENCE_KEY = 'mastodon_home';
 
-const EXAMPLE_VALUE = 'username@mastodon.social';
+const EXAMPLE_VALUE = 'username@example.com'; // highlander: no mastodon.social example
 
 const isValidDomain = (value: string) => {
   const url = new URL('https:///path');

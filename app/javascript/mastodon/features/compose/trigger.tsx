@@ -36,6 +36,7 @@ import { includeMultiColumnPaths } from '@/mastodon/utils/react_router';
 import { BREAKPOINTS, useBreakpoint } from '../ui/hooks/useBreakpoint';
 
 import { ComposeFormHeader } from './components/header';
+import { selectComposerAllowed } from './components/selectors';
 import { ComposeForm } from './form';
 import classes from './trigger.module.scss';
 
@@ -66,6 +67,9 @@ export const ComposeButton: React.FC<{
   const displayState = useAppSelector((state) => state.composer.displayState);
   const isMobile = useBreakpoint('openable');
   const isComposerChanged = useAppSelector(selectComposerIsChanged);
+  // highlander: never show an (empty) composer to users who aren't allowed to
+  // write what it holds, e.g. a share/drop/focus action from a reader account
+  const composerAllowed = useAppSelector(selectComposerAllowed);
 
   const hasMobileFloatingActionButton = useHasMobileFloatingActionButton({
     isMobile,
@@ -84,7 +88,7 @@ export const ComposeButton: React.FC<{
   }, [dispatch]);
 
   // Sync minimized React state to Redux, as it's required for ViewTransitions.
-  const isShowing = displayState === 'showing';
+  const isShowing = displayState === 'showing' && composerAllowed;
   const [isMinimized, setMinimized] = useState(displayState === 'minimized');
   if (displayState === 'hidden' && isMinimized) {
     setMinimized(false);
@@ -227,7 +231,7 @@ export const ComposeButton: React.FC<{
     }
   }
 
-  if (displayState === 'hidden') {
+  if (displayState === 'hidden' || !composerAllowed) {
     return null;
   }
 

@@ -13,6 +13,7 @@ import { IconButton } from 'mastodon/components/icon_button';
 import { useIdentity } from 'mastodon/identity_context';
 import type { Account } from 'mastodon/models/account';
 import type { Status } from 'mastodon/models/status';
+import { canFavourite, canReblog, canReply } from 'mastodon/permissions';
 import { makeGetStatus } from 'mastodon/selectors';
 import type { RootState } from 'mastodon/store';
 import { useAppSelector, useAppDispatch } from 'mastodon/store';
@@ -33,7 +34,12 @@ export const Footer: React.FC<{
   withOpenButton?: boolean;
   onClose: (arg0?: boolean) => void;
 }> = ({ statusId, withOpenButton, onClose }) => {
-  const { signedIn } = useIdentity();
+  const { signedIn, permissions } = useIdentity();
+  // highlander: hide interactions the user's role doesn't allow (signed-out
+  // visitors keep them, as they open the sign-in prompt)
+  const showReply = !signedIn || canReply(permissions);
+  const showReblog = !signedIn || canReblog(permissions);
+  const showFavourite = !signedIn || canFavourite(permissions);
   const intl = useIntl();
   const history = useHistory();
   const dispatch = useAppDispatch();
@@ -85,30 +91,36 @@ export const Footer: React.FC<{
 
   return (
     <div className='picture-in-picture__footer'>
-      <IconButton
-        className='status__action-bar-button'
-        title={reply.title}
-        active={reply.active}
-        icon='reply'
-        iconComponent={reply.icon}
-        onClick={handleReplyClick}
-        counter={reply.counter}
-      />
+      {showReply && (
+        <IconButton
+          className='status__action-bar-button'
+          title={reply.title}
+          active={reply.active}
+          icon='reply'
+          iconComponent={reply.icon}
+          onClick={handleReplyClick}
+          counter={reply.counter}
+        />
+      )}
 
-      <StatusReblogButton statusId={statusId}>
-        {status.get('reblogs_count') as number}
-      </StatusReblogButton>
+      {showReblog && (
+        <StatusReblogButton statusId={statusId}>
+          {status.get('reblogs_count') as number}
+        </StatusReblogButton>
+      )}
 
-      <IconButton
-        className='status__action-bar-button star-icon'
-        animate
-        active={like.active}
-        title={like.title}
-        icon='star'
-        iconComponent={like.icon}
-        onClick={like.action}
-        counter={like.counter}
-      />
+      {showFavourite && (
+        <IconButton
+          className='status__action-bar-button star-icon'
+          animate
+          active={like.active}
+          title={like.title}
+          icon='star'
+          iconComponent={like.icon}
+          onClick={like.action}
+          counter={like.counter}
+        />
+      )}
 
       {withOpenButton && (
         <IconButton

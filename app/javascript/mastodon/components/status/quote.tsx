@@ -38,6 +38,7 @@ import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 import { Avatar } from '../avatar';
 import { Button } from '../button';
 import { Card, CardBody, CardTitle, PrimaryCardLink } from '../card';
+import { CategoryBadges } from '../category_badges';
 import { DisplayName } from '../display_name';
 import { DisplayNameSimple } from '../display_name/simple';
 import { EmojiHTML } from '../emoji/html';
@@ -171,6 +172,8 @@ export const QuotedStatus: React.FC<{
             className={classes.accountName}
           />
         )}
+        {/* highlander: category badges, as on full statuses */}
+        <CategoryBadges categories={status.account.categories} />
       </CardTitle>
 
       <CardBody className={classes.body} noClamp={!clamp}>

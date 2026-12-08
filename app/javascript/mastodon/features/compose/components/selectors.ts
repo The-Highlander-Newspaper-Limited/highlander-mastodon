@@ -4,7 +4,11 @@ import type { ApiMediaAttachmentJSON } from '@/mastodon/api_types/media_attachme
 import type { ApiQuotePolicy } from '@/mastodon/api_types/quotes';
 import { immutableListToSuggestions } from '@/mastodon/components/autosuggest/utils';
 import type { StatusVisibility } from '@/mastodon/models/status';
-import { canPost, currentUserPermissions } from '@/mastodon/permissions';
+import {
+  canPost,
+  canReply,
+  currentUserPermissions,
+} from '@/mastodon/permissions';
 import type { ComposeType } from '@/mastodon/reducers/slices/composer';
 import { createAppSelector } from '@/mastodon/store';
 import { DAY, MINUTE } from '@/mastodon/utils/time';
@@ -188,15 +192,15 @@ export const selectSuggestions = createAppSelector(
 );
 
 /**
- * highlander: users whose role can't create posts may still reply (when their
- * role allows it) and edit or re-draft their own replies, so the composer is
- * only available to them while it holds a reply or an edit.
+ * highlander: users whose role can't create posts may still reply when their
+ * role allows replies (including editing or re-drafting their own replies),
+ * so for them the composer is only available while it holds a reply. This
+ * matches 4.7, where the form was hidden for everything else.
  */
 export const selectComposerAllowed = createAppSelector(
-  [
-    (state) => state.compose.get('in_reply_to') as string | null,
-    (state) => state.compose.get('id') as string | null,
-  ],
-  (inReplyToId, editingId) =>
-    canPost(currentUserPermissions()) || !!inReplyToId || !!editingId,
+  [(state) => state.compose.get('in_reply_to') as string | null],
+  (inReplyToId) => {
+    const permissions = currentUserPermissions();
+    return canPost(permissions) || (!!inReplyToId && canReply(permissions));
+  },
 );

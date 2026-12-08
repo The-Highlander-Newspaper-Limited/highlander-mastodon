@@ -105,17 +105,7 @@ const DirectTimeline: React.FC<ColumnBase> = ({ columnId, multiColumn }) => {
               <FormattedMessage
                 id='compose_form.encryption_warning_messages'
                 defaultMessage='Messages are not end-to-end encrypted. Never share sensitive information, such as your phone number or banking details, on Mastodon.'
-              />{' '}
-              <a
-                href='https://docs.joinmastodon.org/user/posting/#private'
-                rel='noreferrer'
-                target='_blank'
-              >
-                <FormattedMessage
-                  id='compose_form.direct_message_warning_learn_more'
-                  defaultMessage='Learn more'
-                />
-              </a>
+              />
             </span>
           </div>
         }

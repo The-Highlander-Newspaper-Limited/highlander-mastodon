@@ -54,7 +54,6 @@ export const ShareButton: FC<{ report: AnnualReportData }> = ({ report }) => {
     if (report.schema_version === 2 && report.share_url) {
       shareLines.push(report.share_url);
     }
-    shareLines.push(`#Wrapstodon${report.year}`);
 
     // Reset the composer and focus it with the share message, then close the modal.
     dispatch(resetCompose());

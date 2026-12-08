@@ -14,6 +14,8 @@ import { FormattedDateWrapper } from '@/mastodon/components/formatted_date';
 import { ModalShell, ModalShellBody } from '@/mastodon/components/modal_shell';
 import { useAccount } from '@/mastodon/hooks/useAccount';
 import { useCurrentAccountId } from '@/mastodon/hooks/useAccountId';
+import { useIdentity } from '@/mastodon/identity_context';
+import { canPost } from '@/mastodon/permissions';
 import {
   createAppSelector,
   useAppDispatch,
@@ -56,6 +58,7 @@ export const AccountJoinModal: FC<{
   const account = useAccount(accountId);
   const currentId = useCurrentAccountId();
   const isMe = accountId === currentId;
+  const { permissions } = useIdentity();
 
   const createdAtStr = account?.created_at;
   const anniversary = useMemo(() => {
@@ -82,7 +85,7 @@ export const AccountJoinModal: FC<{
       return;
     }
 
-    let shareText = '#Fediversary';
+    let shareText = '#anniversary'; // highlander: no #Fediversary
     if (anniversary === 0) {
       shareText = isMe ? '#firstday' : '#welcome';
     }
@@ -118,11 +121,14 @@ export const AccountJoinModal: FC<{
           </h1>
         </div>
 
-        <AccountAnniversaryShare
-          anniversary={anniversary}
-          onShare={handleShare}
-          isMe={isMe}
-        />
+        {/* highlander: only roles that can post get the "share in a post" button */}
+        {canPost(permissions) && (
+          <AccountAnniversaryShare
+            anniversary={anniversary}
+            onShare={handleShare}
+            isMe={isMe}
+          />
+        )}
 
         <IconButton
           icon={XIcon}

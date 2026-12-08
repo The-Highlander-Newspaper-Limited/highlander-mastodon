@@ -16,7 +16,9 @@ import {
   ModalShellBody,
 } from '@/mastodon/components/modal_shell';
 import { NavigationFocusTarget } from '@/mastodon/components/navigation_focus_target';
+import { useIdentity } from '@/mastodon/identity_context';
 import { me } from '@/mastodon/initial_state';
+import { canPost } from '@/mastodon/permissions';
 import { useAppDispatch } from '@/mastodon/store';
 
 import { CollectionPreviewCard } from './collection_preview_card';
@@ -44,6 +46,7 @@ export const CollectionShareModal: React.FC<{
   const location = useLocation<{ newCollection?: boolean } | undefined>();
   const isNew = !!location.state?.newCollection;
   const isOwnCollection = collection.account_id === me;
+  const { permissions } = useIdentity();
 
   const collectionLink = collection.url;
 
@@ -108,12 +111,15 @@ export const CollectionShareModal: React.FC<{
 
       <ModalShellActions className={classes.actions}>
         <div className={classes.shareButtonWrapper}>
-          <Button onClick={handleShareViaPost} variant='solid' color='accent'>
-            <FormattedMessage
-              id='collection.share_modal.share_via_post'
-              defaultMessage='Post on Mastodon'
-            />
-          </Button>
+          {/* highlander: only roles that can post can share in a post */}
+          {canPost(permissions) && (
+            <Button onClick={handleShareViaPost} variant='solid' color='accent'>
+              <FormattedMessage
+                id='collection.share_modal.share_via_post'
+                defaultMessage='Post on Mastodon'
+              />
+            </Button>
+          )}
           {'share' in navigator && (
             <Button onClick={handleShareOnDevice}>
               <FormattedMessage

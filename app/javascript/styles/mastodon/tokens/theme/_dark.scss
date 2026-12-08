@@ -203,7 +203,7 @@
   --color-border-strong: var(--base-color-fg);
   --color-border-input: #{utils.css-alpha(var(--base-color-fg), 70%)};
   --color-border-brand: var(--color-text-brand); // legacy
-  --color-border-brand-soft: var(--color-indigo-800); // legacy
+  --color-border-brand-soft: #{utils.css-alpha(var(--color-text-brand), 40%)}; // highlander: was indigo-800 (legacy)
   --color-border-error: var(--color-red-300); // legacy
   --color-border-media: rgb(252 248 255 / 15%); // legacy
   --color-border-error-soft: #{utils.css-alpha(var(--color-border-error), 50%)}; // legacy

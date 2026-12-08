@@ -21,23 +21,15 @@ export const WrapstodonSharedPage: FC = () => {
           <FormattedMessage
             id='annual_report.shared_page.footer'
             defaultMessage='Generated with {heart} by the Mastodon team'
-            values={{ heart: '🐘' }}
+            values={{ heart: '❤️' }}
             tagName='p'
           />
           <ul className={classes.linkList}>
             <li>
-              <a href='https://joinmastodon.org'>
+              <a href='/about'>
                 <FormattedMessage
                   id='footer.about_mastodon'
                   defaultMessage='About Mastodon'
-                />
-              </a>
-            </li>
-            <li>
-              <a href='https://joinmastodon.org/sponsors'>
-                <FormattedMessage
-                  id='annual_report.shared_page.donate'
-                  defaultMessage='Donate'
                 />
               </a>
             </li>

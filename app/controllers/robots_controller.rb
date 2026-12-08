@@ -28,15 +28,10 @@ class RobotsController < ActionController::Base # rubocop:disable Rails/Applicat
     Disallow: /
 
     User-agent: *
-    Disallow: /authorize_follow
-    Disallow: /authorize_interaction
-    Disallow: /intent
-    Disallow: /invite/
-    Disallow: /media/
-    Disallow: /media_proxy/
-    Disallow: /remote_interaction_helper
-    Disallow: /share
+    Disallow: /
   TXT
+  # highlander: like the public/robots.txt served by 4.7, block all crawlers
+  # by default. Admins can override this under Admin > Settings > Crawlers.
 
   def show
     expires_in 1.month, public: true

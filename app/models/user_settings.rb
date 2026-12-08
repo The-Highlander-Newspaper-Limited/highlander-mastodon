@@ -17,7 +17,7 @@ class UserSettings
   setting :default_privacy, default: nil, in: %w(public unlisted)
   setting :default_quote_policy, default: 'public', in: %w(public followers nobody)
   setting :email_subscriptions, default: false
-  setting :display_own_boosts, default: false
+  setting :display_own_boosts, default: true # highlander: posters see their own boosts at home, as on 4.7
   setting :display_own_posts, default: true
 
   setting_inverse_alias :indexable, :noindex
