@@ -52,6 +52,13 @@
   &:hover {
     text-decoration: none;
   }
+
+  // highlander: size the "Hi" logo that replaces the name/powered-by lockup
+  :global(.logo--wordmark) {
+    display: block;
+    width: 48px;
+    height: 48px;
+  }
 }
 
 .lockupContent {

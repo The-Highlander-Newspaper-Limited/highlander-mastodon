@@ -170,7 +170,7 @@ const ServerMeta: React.FC<{ serverItem: ApiInstanceJSON | undefined }> = ({
           </dd>
         </div>
       )}
-      {activeUserCount && (
+      {!!activeUserCount && (
         <div>
           <dt>
             <FormattedMessage

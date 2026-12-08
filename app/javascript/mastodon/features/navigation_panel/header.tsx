@@ -12,9 +12,8 @@ import {
 } from '@phosphor-icons/react';
 
 import { Button, IconButton } from '@/mastodon/components/button';
-import { IconLogo } from '@/mastodon/components/logo';
+import { WordmarkLogo } from '@/mastodon/components/logo';
 import { useIdentity } from '@/mastodon/identity_context';
-import { customAppIcon, domain, title } from '@/mastodon/initial_state';
 import { canPost } from '@/mastodon/permissions';
 import { openNewComposer } from '@/mastodon/reducers/slices/composer';
 import { closeMobileMenu } from '@/mastodon/reducers/slices/navigation';
@@ -102,33 +101,19 @@ export const NavigationHeader: React.FC<{
   );
 };
 
+// highlander: the navigation shows only the Highlander "Hi" logo, as it did
+// before 5.0 (no site name, no "powered by Mastodon" line)
 export const LogoLockup: React.FC<{
   siteName?: string;
   className?: string;
-}> = ({ siteName, className }) => {
+}> = ({ className }) => {
   return (
     <Link
       to='/'
       className={classNames(classes.lockupLink, className)}
       id={getNavigationSkipLinkId()}
     >
-      {customAppIcon && (
-        <img src={customAppIcon} alt='' className={classes.lockupIcon} />
-      )}
-      <span className={classes.lockupContent}>
-        <span className={classes.lockupName}>
-          {siteName ?? title ?? domain}
-        </span>
-        <span className={classes.lockupPoweredBy}>
-          <FormattedMessage
-            id='navigation_bar.powered_by_mastodon'
-            defaultMessage='powered by {logo}Mastodon'
-            values={{
-              logo: <IconLogo role='presentation' />,
-            }}
-          />
-        </span>
-      </span>
+      <WordmarkLogo />
     </Link>
   );
 };
