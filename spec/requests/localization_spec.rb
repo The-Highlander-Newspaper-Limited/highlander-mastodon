@@ -9,14 +9,22 @@ RSpec.describe 'Localization' do
     end
   end
 
-  it 'uses English by default, ignoring the browser language' do
-    headers = { 'Accept-Language' => 'zh-HK' }
+  context 'when FORCE_DEFAULT_LOCALE is not set (the Highlander default)' do
+    around do |example|
+      ClimateControl.modify FORCE_DEFAULT_LOCALE: nil do
+        example.run
+      end
+    end
 
-    get '/auth/sign_in', headers: headers
+    it 'uses English, ignoring the browser language' do
+      headers = { 'Accept-Language' => 'zh-HK' }
 
-    expect(response.body).to include(
-      I18n.t('auth.login', locale: 'en')
-    )
+      get '/auth/sign_in', headers: headers
+
+      expect(response.body).to include(
+        I18n.t('auth.login', locale: 'en')
+      )
+    end
   end
 
   context 'when FORCE_DEFAULT_LOCALE is false' do
