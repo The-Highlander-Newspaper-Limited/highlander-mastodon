@@ -1,0 +1,18 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.thehighlander.android",
+      "sha256_cert_fingerprints": [
+        "20:89:D6:6D:82:23:D3:E8:9F:AB:BC:C8:1E:58:69:FE:83:7B:90:DF:9D:C5:FF:C8:B5:F9:10:D5:96:2C:51:FC",
+        "7E:8F:2B:F5:E4:DE:DB:87:71:B1:90:5E:67:B1:4D:7F:8F:9D:95:4A:40:B6:0D:3B:4B:69:9B:3F:AF:F4:82:22",
+        "02:06:E4:E3:4D:F0:08:83:36:46:D8:CA:BF:9C:91:D9:40:AE:DE:16:7B:09:02:EC:15:DB:B1:FE:ED:05:AF:96",
+        "95:F7:65:A7:B7:86:5B:53:29:F3:BB:79:36:7F:AE:3A:C3:05:69:A5:66:2B:9A:D8:55:AB:46:83:26:DD:F7:9A"
+      ]
+    }
+  }
+]
