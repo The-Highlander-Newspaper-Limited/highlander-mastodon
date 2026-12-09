@@ -3,6 +3,7 @@ import { PureComponent } from 'react';
 
 import { defineMessages, FormattedMessage } from 'react-intl';
 
+import classNames from 'classnames';
 import { Helmet } from '@unhead/react/helmet';
 
 import ImmutablePropTypes from 'react-immutable-proptypes';
@@ -13,8 +14,7 @@ import { domain } from 'mastodon/initial_state';
 
 import { injectIntl } from '@/mastodon/components/intl';
 import { Account } from 'mastodon/components/account';
-import Column from 'mastodon/components/column';
-import { NavigationFocusTarget } from 'mastodon/components/navigation_focus_target';
+import { Column } from '@/mastodon/components/column';
 import { ServerHeroImage } from 'mastodon/components/server_hero_image';
 import { Skeleton } from 'mastodon/components/skeleton';
 import { LinkFooter} from 'mastodon/features/ui/components/link_footer';
@@ -23,6 +23,10 @@ import { HighlanderGuide } from './components/highlander_guide';
 import { Section } from './components/section';
 import { RulesSection } from './components/rules';
 import { getColumnSkipLinkId } from '../ui/components/skip_links';
+import { ColumnHeader } from '@/mastodon/components/column_header';
+
+import classes from './styles.module.scss';
+
 
 const messages = defineMessages({
   title: { id: 'column.about', defaultMessage: 'About' },
@@ -80,7 +84,11 @@ class About extends PureComponent {
 
     return (
       <Column bindToDocument={!multiColumn} label={intl.formatMessage(messages.title)}>
-        <div className='scrollable about' id={getColumnSkipLinkId(1)}>
+        <ColumnHeader title={domain} />
+        <div
+          className={classNames('scrollable about', classes.redesignOverrides)}
+          id={getColumnSkipLinkId(1)}
+        >
           <div className='about__header'>
             <ServerHeroImage
               withAltBadge
@@ -90,17 +98,17 @@ class About extends PureComponent {
               srcSet={Object.keys(server.item?.thumbnail.versions ?? {}).map((key) => `${server.item?.thumbnail.versions && server.item.thumbnail.versions[key]} ${key.replace('@', '')}`).join(', ')}
               className='about__header__hero'
             />
-            <NavigationFocusTarget as='h1'>
-              {isLoading ? <Skeleton width='10ch' /> : domain}
-            </NavigationFocusTarget>
-            <p><FormattedMessage id='about.powered_by' defaultMessage='Decentralized social media powered by {mastodon}' values={{ mastodon: <a href='https://joinmastodon.org' className='about__mail' target='_blank' rel='noopener'>Mastodon</a> }} /></p>
           </div>
 
           <div className='about__meta'>
             <div className='about__meta__column'>
               <h4><FormattedMessage id='server_banner.administered_by' defaultMessage='Administered by:' /></h4>
 
-              <Account id={server.item?.contact?.account?.id} size={36} minimal />
+              {server.item?.contact?.account?.id ? (
+                <Account id={server.item.contact.account.id} size={36} minimal />
+              ) : (
+                <Skeleton width='10ch' />
+              )}
             </div>
 
             <hr className='about__meta__divider' />
@@ -108,7 +116,7 @@ class About extends PureComponent {
             <div className='about__meta__column'>
               <h4><FormattedMessage id='about.contact' defaultMessage='Contact:' /></h4>
 
-              {isLoading ? <Skeleton width='10ch' /> : <a className='about__mail' href={`mailto:${server.item?.contact?.email}`}>{server.item?.contact?.email}</a>}
+              {isLoading || !server.item?.contact?.email ? <Skeleton width='10ch' /> : <a className='about__mail' href={`mailto:${server.item.contact.email}`}>{server.item.contact.email}</a>}
             </div>
           </div>
 
@@ -150,10 +158,6 @@ class About extends PureComponent {
           </Section>
 
           <LinkFooter context='about' />
-
-          <div className='about__footer'>
-            <p><FormattedMessage id='about.disclaimer' defaultMessage='Mastodon is free, open-source software, and a trademark of Mastodon GmbH.' /></p>
-          </div>
         </div>
 
         <Helmet>

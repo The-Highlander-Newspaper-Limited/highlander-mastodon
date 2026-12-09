@@ -4,6 +4,7 @@ import { useIntl, defineMessages } from 'react-intl';
 
 import { useLocation } from 'react-router-dom';
 
+import { useHashtag } from '@/mastodon/hooks/useHashtag';
 import { DropdownMenu } from 'mastodon/components/dropdown_menu';
 import { Popover } from 'mastodon/components/popover';
 import { useIdentity } from 'mastodon/identity_context';
@@ -45,6 +46,8 @@ export const HashtagMenuController: React.FC = () => {
   const [target, setTarget] = useState<TargetParams | null>(null);
   const { element = null, accountId, hashtag } = target ?? {};
   const open = !!element;
+
+  const { tag } = useHashtag(hashtag);
 
   const account = useAppSelector((state) =>
     accountId ? state.accounts.get(accountId) : undefined,
@@ -93,26 +96,33 @@ export const HashtagMenuController: React.FC = () => {
   }, []);
 
   const menu = useMemo(() => {
-    const arr: MenuItem[] = [
+    if (!tag) {
+      return [];
+    }
+
+    // highlander: hashtags can't be followed, so there's no follow item
+    const arr: MenuItem[] = [];
+
+    arr.push(
       {
         text: intl.formatMessage(messages.browseHashtag, {
-          hashtag,
+          hashtag: tag.name,
         }),
-        to: `/tags/${hashtag}`,
+        to: `/tags/${encodeURIComponent(tag.name)}`,
       },
       {
         text: intl.formatMessage(messages.browseHashtagFromAccount, {
           hashtag,
           name: account?.username,
         }),
-        to: `/@${account?.acct}/tagged/${hashtag}`,
+        to: `/@${account?.acct}/tagged/${encodeURIComponent(tag.name)}`,
       },
-    ];
+    );
 
     if (signedIn) {
       arr.push(null, {
         text: intl.formatMessage(messages.muteHashtag, {
-          hashtag,
+          hashtag: tag.name,
         }),
         href: '/filters',
         dangerous: true,
@@ -120,14 +130,14 @@ export const HashtagMenuController: React.FC = () => {
     }
 
     return arr;
-  }, [intl, hashtag, account, signedIn]);
+  }, [tag, intl, hashtag, account, signedIn]);
 
   if (!open) {
     return null;
   }
 
   return (
-    <Popover isOpen={open} offset={5} reference={element} onClose={handleClose}>
+    <Popover isOpen offset={5} reference={element} onClose={handleClose}>
       {({ props, placement }) => (
         <div
           {...props}

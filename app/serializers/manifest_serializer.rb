@@ -6,7 +6,7 @@ class ManifestSerializer < ActiveModel::Serializer
   include ActionView::Helpers::TextHelper
 
   attributes :id, :name, :short_name,
-             :icons, :theme_color, :background_color,
+             :icons,
              :display, :start_url, :scope,
              :share_target, :shortcuts,
              :prefer_related_applications, :related_applications
@@ -38,14 +38,6 @@ class ManifestSerializer < ActiveModel::Serializer
         purpose: 'any',
       }
     end
-  end
-
-  def theme_color
-    '#fff'
-  end
-
-  def background_color
-    '#fff'
   end
 
   def display
@@ -97,20 +89,11 @@ class ManifestSerializer < ActiveModel::Serializer
 
   def related_applications
     [
+      # highlander: the Highlander Android app (see public/.well-known/assetlinks.json)
       {
         platform: 'play',
-        url: 'https://play.google.com/store/apps/details?id=org.joinmastodon.android',
-        id: 'org.joinmastodon.android',
-      },
-      {
-        platform: 'itunes',
-        url: 'https://apps.apple.com/us/app/mastodon-for-iphone/id1571998974',
-        id: 'id1571998974',
-      },
-      {
-        platform: 'f-droid',
-        url: 'https://f-droid.org/en/packages/org.joinmastodon.android/',
-        id: 'org.joinmastodon.android',
+        url: 'https://play.google.com/store/apps/details?id=app.thehighlander.android',
+        id: 'app.thehighlander.android',
       },
     ]
   end

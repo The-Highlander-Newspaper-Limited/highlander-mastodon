@@ -14,7 +14,8 @@ import {
 } from '@/mastodon/actions/timelines_typed';
 import { AccountHeader } from '@/mastodon/components/account_header';
 import { Column } from '@/mastodon/components/column';
-import { ColumnBackButton } from '@/mastodon/components/column_back_button';
+import { ColumnHeader } from '@/mastodon/components/column_header';
+import { DisplayNameSimple } from '@/mastodon/components/display_name/simple';
 import { LimitedAccountHint } from '@/mastodon/components/limited_account_hint';
 import { LoadingIndicator } from '@/mastodon/components/loading_indicator';
 import { RemoteHint } from '@/mastodon/components/remote_hint';
@@ -26,12 +27,12 @@ import {
   useCurrentAccountId,
 } from '@/mastodon/hooks/useAccountId';
 import { useAccountVisibility } from '@/mastodon/hooks/useAccountVisibility';
+import type { Account } from '@/mastodon/models/account';
 import { selectTimelineByKey } from '@/mastodon/selectors/timelines';
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 
 import { FeaturedTags } from './components/featured_tags';
 import { AccountFilters } from './components/filters';
-import { renderPinnedStatusHeader } from './components/pinned_statuses';
 import { TagSuggestions } from './components/tags_suggestions';
 import {
   AccountTimelineContext,
@@ -46,13 +47,14 @@ const emptyList = ImmutableList<string>();
 const AccountTimeline: FC<{ multiColumn: boolean }> = ({ multiColumn }) => {
   const accountId = useAccountId();
   const accountContext = useAccountContextValue(accountId);
+  const account = useAccount(accountId);
 
   // Null means accountId does not exist (e.g. invalid acct). Undefined means loading.
   if (accountId === null) {
     return <BundleColumnError multiColumn={multiColumn} errorType='routing' />;
   }
 
-  if (!accountId) {
+  if (!accountId || !account) {
     return (
       <Column bindToDocument={!multiColumn}>
         <LoadingIndicator />
@@ -64,7 +66,7 @@ const AccountTimeline: FC<{ multiColumn: boolean }> = ({ multiColumn }) => {
   return (
     <AccountTimelineContext.Provider value={accountContext}>
       <InnerTimeline
-        accountId={accountId}
+        account={account}
         key={accountId}
         multiColumn={multiColumn}
       />
@@ -72,10 +74,11 @@ const AccountTimeline: FC<{ multiColumn: boolean }> = ({ multiColumn }) => {
   );
 };
 
-const InnerTimeline: FC<{ accountId: string; multiColumn: boolean }> = ({
-  accountId,
+const InnerTimeline: FC<{ account: Account; multiColumn: boolean }> = ({
+  account,
   multiColumn,
 }) => {
+  const accountId = account.id;
   const { tagged } = useParams<{ tagged?: string }>();
   const { boosts, replies } = useAccountContext();
   const key = timelineKey({
@@ -88,14 +91,11 @@ const InnerTimeline: FC<{ accountId: string; multiColumn: boolean }> = ({
 
   const timeline = useAppSelector((state) => selectTimelineByKey(state, key));
   const { blockedBy, hidden, suspended } = useAccountVisibility(accountId);
-  const account = useAccount(accountId);
   // highlander: readers without posting permissions (e.g. the Poster role
   // requirement) have no content on this timeline, so skip fetching it.
-  const postsHidden = account
-    ? !(replies
-        ? account.can_reply_to_statuses || account.can_create_statuses
-        : account.can_create_statuses || account.can_reblog_statuses)
-    : false;
+  const postsHidden = !(replies
+    ? account.can_reply_to_statuses || account.can_create_statuses
+    : account.can_create_statuses || account.can_reblog_statuses);
   const forceEmptyState = blockedBy || hidden || suspended || postsHidden;
 
   const dispatch = useAppDispatch();
@@ -121,7 +121,10 @@ const InnerTimeline: FC<{ accountId: string; multiColumn: boolean }> = ({
 
   return (
     <Column bindToDocument={!multiColumn}>
-      <ColumnBackButton />
+      <ColumnHeader
+        withBackButton
+        title={<DisplayNameSimple account={account} />}
+      />
 
       <StatusList
         alwaysPrepend
@@ -140,7 +143,6 @@ const InnerTimeline: FC<{ accountId: string; multiColumn: boolean }> = ({
         timelineId='account'
         withCounters
         className={classNames(classes.statusWrapper)}
-        statusProps={{ headerRenderFn: renderPinnedStatusHeader }}
       />
     </Column>
   );

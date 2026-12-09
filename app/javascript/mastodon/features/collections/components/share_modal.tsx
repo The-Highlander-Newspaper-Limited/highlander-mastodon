@@ -4,20 +4,22 @@ import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
 import { useLocation } from 'react-router';
 
-import { NavigationFocusTarget } from '@/mastodon/components/navigation_focus_target';
-import { me } from '@/mastodon/initial_state';
-import CloseIcon from '@/material-icons/400-24px/close.svg?react';
-import { changeCompose, focusCompose } from 'mastodon/actions/compose';
-import type { ApiCollectionJSON } from 'mastodon/api_types/collections';
-import { Button } from 'mastodon/components/button';
-import { CopyLinkField } from 'mastodon/components/form_fields';
-import { IconButton } from 'mastodon/components/icon_button';
+import { XIcon } from '@phosphor-icons/react';
+
+import { focusCompose } from '@/mastodon/actions/compose';
+import type { ApiCollectionJSON } from '@/mastodon/api_types/collections';
+import { Button, IconButton } from '@/mastodon/components/button';
+import { CopyLinkField } from '@/mastodon/components/form_fields';
 import {
   ModalShell,
   ModalShellActions,
   ModalShellBody,
-} from 'mastodon/components/modal_shell';
-import { useAppDispatch } from 'mastodon/store';
+} from '@/mastodon/components/modal_shell';
+import { NavigationFocusTarget } from '@/mastodon/components/navigation_focus_target';
+import { useIdentity } from '@/mastodon/identity_context';
+import { me } from '@/mastodon/initial_state';
+import { canPost } from '@/mastodon/permissions';
+import { useAppDispatch } from '@/mastodon/store';
 
 import { CollectionPreviewCard } from './collection_preview_card';
 import classes from './share_modal.module.scss';
@@ -44,6 +46,7 @@ export const CollectionShareModal: React.FC<{
   const location = useLocation<{ newCollection?: boolean } | undefined>();
   const isNew = !!location.state?.newCollection;
   const isOwnCollection = collection.account_id === me;
+  const { permissions } = useIdentity();
 
   const collectionLink = collection.url;
 
@@ -60,8 +63,9 @@ export const CollectionShareModal: React.FC<{
     shareMessage += `\n\n${collectionLink}`;
 
     onClose();
-    dispatch(changeCompose(shareMessage));
-    dispatch(focusCompose());
+    setTimeout(() => {
+      dispatch(focusCompose(shareMessage));
+    }, 50);
   }, [onClose, collectionLink, dispatch, intl, isOwnCollection]);
 
   return (
@@ -82,15 +86,15 @@ export const CollectionShareModal: React.FC<{
         </NavigationFocusTarget>
 
         <IconButton
-          title={intl.formatMessage({
+          icon={XIcon}
+          className={classes.closeButtonDesktop}
+          onClick={onClose}
+        >
+          {intl.formatMessage({
             id: 'lightbox.close',
             defaultMessage: 'Close',
           })}
-          iconComponent={CloseIcon}
-          icon='close'
-          className={classes.closeButtonDesktop}
-          onClick={onClose}
-        />
+        </IconButton>
 
         <div className={classes.preview}>
           <CollectionPreviewCard collection={collection} headingLevel='h2' />
@@ -107,14 +111,17 @@ export const CollectionShareModal: React.FC<{
 
       <ModalShellActions className={classes.actions}>
         <div className={classes.shareButtonWrapper}>
-          <Button secondary onClick={handleShareViaPost}>
-            <FormattedMessage
-              id='collection.share_modal.share_via_post'
-              defaultMessage='Post on Mastodon'
-            />
-          </Button>
+          {/* highlander: only roles that can post can share in a post */}
+          {canPost(permissions) && (
+            <Button onClick={handleShareViaPost} variant='solid' color='accent'>
+              <FormattedMessage
+                id='collection.share_modal.share_via_post'
+                defaultMessage='Post on Mastodon'
+              />
+            </Button>
+          )}
           {'share' in navigator && (
-            <Button secondary onClick={handleShareOnDevice}>
+            <Button onClick={handleShareOnDevice}>
               <FormattedMessage
                 id='collection.share_modal.share_via_system'
                 defaultMessage='Share to…'
@@ -123,7 +130,11 @@ export const CollectionShareModal: React.FC<{
           )}
         </div>
 
-        <Button plain onClick={onClose} className={classes.closeButtonMobile}>
+        <Button
+          variant='ghost'
+          onClick={onClose}
+          className={classes.closeButtonMobile}
+        >
           <FormattedMessage id='lightbox.close' defaultMessage='Close' />
         </Button>
       </ModalShellActions>

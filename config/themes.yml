@@ -1,1 +1,6 @@
-default: styles/application.scss
+default:
+  path: styles/application.scss
+  # highlander: Highlander red is the only colour offered (5.0 adds a picker
+  # with indigo, lime, pink, orange and cyan; the live site had none)
+  colors:
+    - highlander
