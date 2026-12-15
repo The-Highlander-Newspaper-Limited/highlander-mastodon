@@ -213,9 +213,34 @@ Disables category notifications for category `:id`.
 
 Required OAuth scope: `write` or `write:accounts`.
 
+### `GET /api/v1/admin/accounts/:account_id/categories`
+
+Returns the categories assigned to a local account, in display order, with the
+same fields as `GET /api/v1/categories`. Remote accounts and accounts without a
+user return `404 Not Found`.
+
+Required OAuth scope: `admin:read` or `admin:read:accounts`. The token's user
+needs the `manage_categories` permission (administrators have it).
+
+### `PUT /api/v1/admin/accounts/:account_id/categories`
+
+Replaces the account's categories with `category_ids[]` and returns the new
+list. Send `category_ids[]=` (an empty value) to remove all categories; leaving
+the parameter out returns `400 Bad Request` so categories are never cleared by
+accident. Unknown category IDs, or leaving a `Poster` without any category,
+return `422 Unprocessable Entity` and change nothing. Changes are recorded in
+the audit log as `change_categories`, like the admin page.
+
+Required OAuth scope: `admin:write` or `admin:write:accounts`, plus the
+`manage_categories` permission.
+
+The Facebook-to-Mastodon dashboard uses these two endpoints so the team can
+manage each posting account's categories from there.
+
 Related files:
 
 - `config/routes/api.rb`
+- `app/controllers/api/v1/admin/account_categories_controller.rb`
 - `app/controllers/api/v1/categories_controller.rb`
 - `app/controllers/api/v1/category_filters_controller.rb`
 - `app/controllers/api/v1/category_notifications_controller.rb`
@@ -390,6 +415,7 @@ Focused specs for fork behavior include:
 - `spec/requests/api/v1/category_notifications_spec.rb`
 - `spec/requests/admin/categories_spec.rb`
 - `spec/requests/admin/accounts/categories_spec.rb`
+- `spec/requests/api/v1/admin/account_categories_spec.rb`
 - `spec/models/category_spec.rb`
 - `spec/models/account_category_filter_spec.rb`
 - `spec/models/account_category_notification_spec.rb`
