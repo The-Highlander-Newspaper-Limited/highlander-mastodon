@@ -5,9 +5,17 @@ import type {
   ExpandedStatusShape,
   StatusShape,
 } from '@/mastodon/models/status';
+import {
+  canFavourite,
+  canPost,
+  canReblog,
+  canReply,
+  currentUserPermissions,
+} from '@/mastodon/permissions';
 import { createAppSelector } from '@/mastodon/store/typed_functions';
 
 import { selectIsAccountLocal, selectPlainAccount } from './accounts';
+import { selectStatusFilters } from './filters';
 
 export const getStatusList = createAppSelector(
   [
@@ -20,7 +28,8 @@ export const getStatusList = createAppSelector(
 export const selectPlainStatus = createAppSelector(
   [(state, statusId?: string | null) => state.statuses.get(statusId ?? '')],
   (status) => {
-    if (!status) {
+    // Check for statuses that are just `{isLoading: true}`.
+    if (!status?.get('id')) {
       return null;
     }
     return status.toJS() as unknown as StatusShape;
@@ -72,6 +81,35 @@ export const selectExpandedStatus = createAppSelector(
   },
 );
 
+export const selectStatusLoadingState = createAppSelector(
+  [
+    (state, { statusId }: { statusId?: string | null }) =>
+      selectExpandedStatus(state, statusId ?? undefined),
+    selectStatusFilters,
+  ],
+  (status, { filterAction }) => {
+    if (!status) {
+      return { state: 'not-found', status: null } as const;
+    }
+
+    if (status.isLoading && !status.id) {
+      return { state: 'loading', status: null } as const;
+    }
+
+    if (filterAction === 'hide') {
+      return { state: 'filtered', status: null } as const;
+    }
+
+    // Fetching means we're refreshing data, but already the status object in Redux.
+    // We put this after checking the filter action so we don't accidentally return the status.
+    if (status.isLoading && status.id) {
+      return { state: 'fetching', status } as const;
+    }
+
+    return { state: 'loaded', status } as const;
+  },
+);
+
 export const selectStatusConditions = createAppSelector(
   [
     selectPlainStatus,
@@ -94,7 +132,13 @@ export const selectStatusConditions = createAppSelector(
     const isMineAndPrivate =
       userId === status?.account && status.visibility === 'private';
     const quoteApproval = status?.quote_approval?.current_user;
+    // highlander: custom role permissions for creating and interacting with posts
+    const permissions = currentUserPermissions();
     return {
+      canPost: canPost(permissions),
+      canReply: canReply(permissions),
+      canReblog: canReblog(permissions),
+      canFavourite: canFavourite(permissions),
       isPublic,
       isLocal,
       isLoggedIn: !!userId,
@@ -129,6 +173,10 @@ export const selectStatusInteractions = createAppSelector(
     }
 
     const {
+      canPost,
+      canReply,
+      canReblog,
+      canFavourite,
       isLoggedIn,
       isMine,
       isNotMine,
@@ -143,18 +191,18 @@ export const selectStatusInteractions = createAppSelector(
       Partial<typeof conditionals> & { allowed: boolean }
     > = {
       bookmark: addAllowed({ isLoggedIn }),
+      copy: addAllowed({}),
       delete: addAllowed({ isMine }),
       edit: addAllowed({ isMine }),
-      editQuotePolicy: addAllowed({ isMine, isPublic }),
       embed: addAllowed({ isPublic, isLocal }),
-      favourite: addAllowed({ isLoggedIn }),
+      favourite: addAllowed({ isLoggedIn, canFavourite }),
       filter: addAllowed({ isLoggedIn, isNotMine }),
-      mute: addAllowed({ isMine }),
+      mute: addAllowed({ isLoggedIn }),
       pin: addAllowed({ isMine, isNotDirect }),
-      quote: addAllowed({ isLoggedIn }),
-      reblog: addAllowed({ isLoggedIn }),
+      quote: addAllowed({ isLoggedIn, canPost }),
+      reblog: addAllowed({ isLoggedIn, canReblog }),
       redraft: addAllowed({ isMine }),
-      reply: addAllowed({ isLoggedIn }),
+      reply: addAllowed({ isLoggedIn, canReply }),
       report: addAllowed({ isLoggedIn, isNotMine }),
       revokeQuote: addAllowed({ isQuoted, isNotMine }),
       translate: addAllowed({ isLoggedIn }),

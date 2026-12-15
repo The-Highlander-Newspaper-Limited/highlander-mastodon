@@ -2,7 +2,10 @@ import type React from 'react';
 
 import type { List as ImmutableList } from 'immutable';
 
-import type { AccountCategory } from '@/mastodon/models/account_categories';
+import type {
+  AccountCategory,
+  AccountCategoryShape,
+} from '@/mastodon/models/account_categories';
 
 const CATEGORY_COLORS = {
   borderRed: '#dd3333',
@@ -11,7 +14,12 @@ const CATEGORY_COLORS = {
 };
 
 interface CategoryBadgesProps {
-  categories?: ImmutableList<AccountCategory> | null;
+  // Immutable records come from the legacy account store; plain objects come
+  // from selectors that call `toJS()` (e.g. the 5.0 status components).
+  categories?:
+    | ImmutableList<AccountCategory>
+    | readonly AccountCategoryShape[]
+    | null;
   className?: string;
 }
 
@@ -19,13 +27,19 @@ export const CategoryBadges: React.FC<CategoryBadgesProps> = ({
   categories,
   className = '',
 }) => {
-  if (!categories || categories.size === 0) {
+  const list: readonly AccountCategoryShape[] = Array.isArray(categories)
+    ? categories
+    : ((categories as ImmutableList<AccountCategory> | null | undefined)
+        ?.toArray()
+        .map((category) => category.toJS()) ?? []);
+
+  if (list.length === 0) {
     return null;
   }
 
   return (
     <div className={`category-badges ${className}`.trim()}>
-      {categories.map((category, index) => {
+      {list.map((category, index) => {
         const color = category.mandatory_for_readers
           ? CATEGORY_COLORS.borderRed
           : CATEGORY_COLORS.borderGrey;

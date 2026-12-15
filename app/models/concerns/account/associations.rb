@@ -88,5 +88,7 @@ module Account::Associations
 
     # Categories the account wants notifications for
     has_many :account_category_notifications, inverse_of: :account, dependent: :destroy
+    # Bloom filter for reach (servers knowing about that actor)
+    has_one :reach_filter, class_name: 'AccountReachFilter', inverse_of: :account, dependent: :destroy
   end
 end

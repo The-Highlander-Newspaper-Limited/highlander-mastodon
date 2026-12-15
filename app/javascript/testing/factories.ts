@@ -99,6 +99,7 @@ export const accountFactoryState = (
   return {
     ...accountJSON,
     ...accountDefaultValues,
+    categories: accountJSON.categories ?? [],
     moved: accountJSON.moved?.id ?? null,
     display_name_html: accountJSON.display_name,
     note_emojified: accountJSON.note,
@@ -263,21 +264,13 @@ export function mediaAttachmentFactoryAPI(
 ): ApiMediaAttachmentJSON {
   switch (data.type ?? 'image') {
     case 'image':
-      return imageAttachmentFactoryAPI(
-        data as PartialDeep<ApiImageAttachmentJSON>,
-      );
+      return imageAttachmentFactoryAPI(data);
     case 'video':
-      return videoAttachmentFactoryAPI(
-        data as PartialDeep<ApiVideoAttachmentJSON>,
-      );
+      return videoAttachmentFactoryAPI(data);
     case 'audio':
-      return audioAttachmentFactoryAPI(
-        data as PartialDeep<ApiAudioAttachmentJSON>,
-      );
+      return audioAttachmentFactoryAPI(data);
     case 'gifv':
-      return gifvAttachmentFactoryAPI(
-        data as PartialDeep<ApiGifvAttachmentJSON>,
-      );
+      return gifvAttachmentFactoryAPI(data);
     default: {
       return {
         ...baseAttachment,

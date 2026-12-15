@@ -85,7 +85,7 @@ export const AnnualReport: FC<{ context?: 'modal' | 'standalone' }> = ({
     <div className={styles.wrapper} data-color-scheme='dark'>
       <div className={styles.header}>
         <NavigationFocusTarget as='h1'>
-          Wrapstodon {report.year}
+          {report.year} in review
         </NavigationFocusTarget>
         {account && <p>@{account.acct}</p>}
         {context === 'modal' && (

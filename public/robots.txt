@@ -1,5 +1,0 @@
-# Staging environment: block all crawling. This file is staging-only and
-# intentionally diverges from the production copy on the highlander-main
-# branch.
-User-agent: *
-Disallow: /

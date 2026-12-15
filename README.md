@@ -63,10 +63,10 @@ product behavior in this repository intentionally differs from upstream.
 
 ## Requirements
 
-- **Ruby** 3.3+
+- **Ruby** 4.0
 - **PostgreSQL** 14+
-- **Redis** 7.0+
-- **Node.js** 22+
+- **Redis** 7.2+
+- **Node.js** 24+
 - **FFmpeg** 5.1+
 
 ## Development

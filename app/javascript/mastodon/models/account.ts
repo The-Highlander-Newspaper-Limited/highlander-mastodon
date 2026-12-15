@@ -8,7 +8,10 @@ import type {
   ApiAccountRoleJSON,
   ApiAccountJSON,
 } from 'mastodon/api_types/accounts';
-import type { AccountCategory } from 'mastodon/models/account_categories';
+import type {
+  AccountCategory,
+  AccountCategoryShape,
+} from 'mastodon/models/account_categories';
 import { mapCategoriesFromJSON } from 'mastodon/models/account_categories';
 import { unescapeHTML } from 'mastodon/utils/html';
 
@@ -68,11 +71,12 @@ export interface AccountShape extends Required<
 }
 export type AccountShapeFull = Omit<
   AccountShape,
-  'emojis' | 'fields' | 'roles'
+  'emojis' | 'fields' | 'roles' | 'categories'
 > & {
   emojis: CustomEmojiShape[];
   fields: AccountFieldShape[];
   roles: AccountRoleShape[];
+  categories: AccountCategoryShape[];
 };
 
 export type Account = RecordOf<AccountShape>;

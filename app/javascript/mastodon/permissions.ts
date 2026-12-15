@@ -1,3 +1,5 @@
+import { initialState } from './initial_state';
+
 export const PEMRISSION_VIEW_FEEDS = 0x0000000000100000;
 export const PERMISSION_INVITE_USERS = 0x0000000000010000;
 export const PERMISSION_MANAGE_USERS = 0x0000000000000400;
@@ -64,4 +66,10 @@ export function canReblog(permissions: number) {
 }
 export function canFavourite(permissions: number) {
   return (permissions & PERMISSION_FAV_STATUSES) === PERMISSION_FAV_STATUSES;
+}
+
+// highlander: the signed-in user's role permissions, for code outside React
+// (selectors, thunks) that can't read the identity context.
+export function currentUserPermissions() {
+  return Number(initialState?.role?.permissions ?? 0);
 }
