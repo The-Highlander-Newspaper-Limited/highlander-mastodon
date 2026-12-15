@@ -275,6 +275,7 @@ namespace :api, format: false do
         end
 
         resource :action, only: [:create], controller: 'account_actions'
+        resource :categories, only: [:show, :update], controller: 'account_categories'
       end
 
       resources :reports, only: [:index, :update, :show] do
